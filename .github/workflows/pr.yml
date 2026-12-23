@@ -1,45 +1,19 @@
 name: PR Checks
 
+# Lint, tests and Helm lint for pull requests run in ci.yml, which fills in the
+# template tokens first. This workflow only adds the Docker build check.
+
 on:
   pull_request:
     branches: [main]
 
 jobs:
-  lint-test:
-    name: Lint & Test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: "24"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: |
-          npm ci
-          cd commons && npm ci
-          cd ../api-service && npm ci
-          cd ../dashboard && npm ci
-
-      - name: Generate Prisma client
-        run: npm run prisma:generate
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Type check
-        run: cd dashboard && npm run type-check
-
-      - name: Test
-        run: npm test
-
   build-check:
     name: Build Check
     runs-on: ubuntu-latest
+    # The template ships no lock files and still has its {{...}} tokens, so the
+    # images cannot build until a repository is created from it.
+    if: github.repository != 'FutureHax/discord-bot-template'
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -68,19 +42,3 @@ jobs:
           context: .
           file: dashboard/Dockerfile
           push: false
-
-  helm-lint:
-    name: Helm Lint
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v6
-
-      - name: Setup Helm
-        uses: azure/setup-helm@v4
-
-      - name: Update dependencies
-        run: cd chart/{{APP_NAME}} && helm dependency update
-
-      - name: Lint chart
-        run: helm lint chart/{{APP_NAME}} -f chart/{{APP_NAME}}/base/values.yaml
