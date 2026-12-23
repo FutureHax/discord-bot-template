@@ -33,7 +33,7 @@ jobs:
         # nothing matches and the step does nothing.
         run: |
           o='{''{'; c='}''}'
-          git grep -l -e "${o}APP_NAME${c}" -e "${o}APP_TITLE${c}" -e "${o}GITHUB_ORG${c}" \
+          { git grep -l -e "${o}APP_NAME${c}" -e "${o}APP_TITLE${c}" -e "${o}GITHUB_ORG${c}" || true; } \
             | xargs -r sed -i \
               -e "s/${o}APP_NAME${c}/discord-bot-template/g" \
               -e "s/${o}APP_TITLE${c}/Discord Bot Template/g" \
@@ -143,7 +143,7 @@ jobs:
         # nothing matches and the step does nothing.
         run: |
           o='{''{'; c='}''}'
-          git grep -l -e "${o}APP_NAME${c}" -e "${o}APP_TITLE${c}" -e "${o}GITHUB_ORG${c}" \
+          { git grep -l -e "${o}APP_NAME${c}" -e "${o}APP_TITLE${c}" -e "${o}GITHUB_ORG${c}" || true; } \
             | xargs -r sed -i \
               -e "s/${o}APP_NAME${c}/discord-bot-template/g" \
               -e "s/${o}APP_TITLE${c}/Discord Bot Template/g" \
@@ -192,7 +192,7 @@ jobs:
         # nothing matches and the step does nothing.
         run: |
           o='{''{'; c='}''}'
-          git grep -l -e "${o}APP_NAME${c}" -e "${o}APP_TITLE${c}" -e "${o}GITHUB_ORG${c}" \
+          { git grep -l -e "${o}APP_NAME${c}" -e "${o}APP_TITLE${c}" -e "${o}GITHUB_ORG${c}" || true; } \
             | xargs -r sed -i \
               -e "s/${o}APP_NAME${c}/discord-bot-template/g" \
               -e "s/${o}APP_TITLE${c}/Discord Bot Template/g" \
