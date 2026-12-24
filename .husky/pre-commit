@@ -6,8 +6,9 @@ if [ -z "$CI" ]; then
     echo "  git submodule update --init .shared-tooling"
     exit 1
   fi
-  ./.shared-tooling/secrets/scan.sh staged
-  SECRET_STATUS=$?
+  # Husky runs this file with `sh -e`, so catch the status instead of letting it exit.
+  SECRET_STATUS=0
+  ./.shared-tooling/secrets/scan.sh staged || SECRET_STATUS=$?
   if [ "$SECRET_STATUS" -eq 3 ]; then
     echo ""
     echo "Commit blocked: possible secret in the staged changes (details above)."
