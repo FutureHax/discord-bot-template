@@ -1,1 +1,25 @@
+# Secret scan first, the same step as .shared-tooling/husky/pre-commit.sh: block the
+# commit on a finding (exit 3) or when the scanner cannot run.
+if [ -z "$CI" ]; then
+  if [ ! -f ./.shared-tooling/secrets/scan.sh ]; then
+    echo "Commit blocked: the shared secret scanner is not checked out. Fetch it with:"
+    echo "  git submodule update --init .shared-tooling"
+    exit 1
+  fi
+  # Husky runs this file with `sh -e`, so catch the status instead of letting it exit.
+  SECRET_STATUS=0
+  ./.shared-tooling/secrets/scan.sh staged || SECRET_STATUS=$?
+  if [ "$SECRET_STATUS" -eq 3 ]; then
+    echo ""
+    echo "Commit blocked: possible secret in the staged changes (details above)."
+    echo "Real secret: remove it from the change. If it was ever pushed, rotate it."
+    echo "False alarm: add its Fingerprint to .gitleaksignore with a comment saying why."
+    exit 1
+  elif [ "$SECRET_STATUS" -ne 0 ]; then
+    echo "Commit blocked: the secret scan could not run. Fix it with:"
+    echo "  ./.shared-tooling/secrets/install.sh"
+    exit 1
+  fi
+fi
+
 npx lint-staged
