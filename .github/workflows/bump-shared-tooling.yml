@@ -6,6 +6,11 @@ on:
   repository_dispatch:
     types: [bump-shared-tooling]
 
+# One bump at a time: a second event waits instead of racing the first to push.
+concurrency:
+  group: bump-shared-tooling
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
