@@ -4,7 +4,7 @@
 # ============================================================================
 
 # Stage 1: Builder
-FROM node:20-alpine AS builder
+FROM node:24-alpine AS builder
 WORKDIR /app
 
 RUN apk add --no-cache libc6-compat python3 make g++
@@ -27,7 +27,7 @@ RUN cd commons && npx prisma generate
 # ============================================================================
 # Production dependencies
 # ============================================================================
-FROM node:20-alpine AS prod-deps
+FROM node:24-alpine AS prod-deps
 WORKDIR /app
 
 RUN apk add --no-cache libc6-compat
@@ -41,7 +41,7 @@ RUN cd api-service && npm ci --only=production
 # ============================================================================
 # Final production image
 # ============================================================================
-FROM node:20-alpine AS runner
+FROM node:24-alpine AS runner
 WORKDIR /app
 
 LABEL org.opencontainers.image.source="https://github.com/{{GITHUB_ORG}}/{{APP_NAME}}"

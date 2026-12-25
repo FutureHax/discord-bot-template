@@ -40,7 +40,7 @@ A production-ready Discord bot template with multi-service architecture, featuri
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 24+ (see `.nvmrc`)
 - Docker
 - PostgreSQL (local or cloud)
 - Discord Bot Token
