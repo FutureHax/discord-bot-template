@@ -8,19 +8,29 @@ const { config, logger: baseLogger } = require('@{{APP_NAME}}/commons');
 
 const logger = baseLogger.createLogger('commands');
 
+const DEFAULT_COMMANDS_PATH = path.join(__dirname, '..', 'commands');
+
+/**
+ * A loadable module file: a .js file that is not a test.
+ * @param {string} file
+ * @returns {boolean}
+ */
+function isModuleFile(file) {
+  return file.endsWith('.js') && !file.endsWith('.test.js') && !file.endsWith('.spec.js');
+}
+
 /**
  * Load all commands from the commands directory
  * @param {import('discord.js').Client} client
+ * @param {string} [commandsPath] - Directory to load from (defaults to src/commands)
  */
-async function loadCommands(client) {
-  const commandsPath = path.join(__dirname, '..', 'commands');
-  
+async function loadCommands(client, commandsPath = DEFAULT_COMMANDS_PATH) {
   if (!fs.existsSync(commandsPath)) {
     logger.warn('Commands directory not found');
     return;
   }
 
-  const commandFiles = fs.readdirSync(commandsPath).filter((file) => file.endsWith('.js'));
+  const commandFiles = fs.readdirSync(commandsPath).filter(isModuleFile);
 
   for (const file of commandFiles) {
     try {
@@ -80,5 +90,6 @@ async function registerCommands(client) {
 
 module.exports = {
   loadCommands,
+  isModuleFile,
   registerCommands,
 };

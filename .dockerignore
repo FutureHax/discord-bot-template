@@ -23,6 +23,7 @@ build/
 # Testing
 coverage/
 **/__tests__/
+**/__fixtures__/
 **/*.test.js
 **/*.spec.js
 
