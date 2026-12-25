@@ -1,8 +1,8 @@
 /**
  * Stats routes - bot statistics and analytics
  */
-const express = require('express');
-const { db, redis } = require('@{{APP_NAME}}/commons');
+import express from 'express';
+import { db, redis } from '@{{APP_NAME}}/commons';
 
 const router = express.Router();
 
@@ -109,4 +109,4 @@ router.get('/servers/top', async (req, res, next) => {
   }
 });
 
-module.exports = router;
+export default router;

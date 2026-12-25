@@ -3,16 +3,12 @@
  * @module @{{APP_NAME}}/commons
  */
 
-const config = require('./config');
-const logger = require('./utils/logger');
-const db = require('./db');
-const redis = require('./redis');
-const middleware = require('./middleware');
+import config from './config.js';
+import logger from './utils/logger.js';
+import db from './db/index.js';
+import redis from './redis/index.js';
+import middleware from './middleware/index.js';
 
-module.exports = {
-  config,
-  logger,
-  db,
-  redis,
-  middleware,
-};
+export { config, logger, db, redis, middleware };
+
+export default { config, logger, db, redis, middleware };

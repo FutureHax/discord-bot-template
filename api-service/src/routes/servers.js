@@ -1,8 +1,8 @@
 /**
  * Server routes
  */
-const express = require('express');
-const { db, logger: baseLogger } = require('@{{APP_NAME}}/commons');
+import express from 'express';
+import { db, logger as baseLogger } from '@{{APP_NAME}}/commons';
 
 const router = express.Router();
 const logger = baseLogger.createLogger('api:servers');
@@ -81,7 +81,7 @@ router.get('/:discordId', async (req, res, next) => {
  */
 router.post('/', async (req, res, next) => {
   try {
-    const { discordId, name, memberCount } = req.body;
+    const { discordId, name, memberCount } = req.body ?? {};
 
     if (!discordId || !name) {
       return res.status(400).json({
@@ -116,7 +116,7 @@ router.post('/', async (req, res, next) => {
 router.put('/:discordId/settings', async (req, res, next) => {
   try {
     const { discordId } = req.params;
-    const { prefix, logChannelId, welcomeChannelId, welcomeMessage } = req.body;
+    const { prefix, logChannelId, welcomeChannelId, welcomeMessage } = req.body ?? {};
 
     const prisma = db.prisma;
     
@@ -174,4 +174,4 @@ router.delete('/:discordId', async (req, res, next) => {
   }
 });
 
-module.exports = router;
+export default router;

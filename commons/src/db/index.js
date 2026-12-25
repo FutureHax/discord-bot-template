@@ -1,9 +1,15 @@
 /**
  * Prisma database client wrapper with connection pooling
  */
-const { PrismaClient } = require('@prisma/client');
-const config = require('../config');
-const logger = require('../utils/logger').createLogger('db');
+// @prisma/client is CommonJS and its named exports are not statically
+// detectable, so take them from the default export.
+import prismaClientPackage from '@prisma/client';
+
+const { PrismaClient } = prismaClientPackage;
+import config from '../config.js';
+import { createLogger } from '../utils/logger.js';
+
+const logger = createLogger('db');
 
 let prisma = null;
 
@@ -84,7 +90,7 @@ async function healthCheck() {
   }
 }
 
-module.exports = {
+const db = {
   getClient,
   connect,
   disconnect,
@@ -93,3 +99,6 @@ module.exports = {
     return getClient();
   },
 };
+
+export { getClient, connect, disconnect, healthCheck };
+export default db;

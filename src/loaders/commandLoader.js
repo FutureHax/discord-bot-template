@@ -1,30 +1,52 @@
 /**
  * Command loader - dynamically loads slash commands
  */
-const fs = require('fs');
-const path = require('path');
-const { REST, Routes } = require('discord.js');
-const { config, logger: baseLogger } = require('@{{APP_NAME}}/commons');
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { REST, Routes } from 'discord.js';
+import { config, logger as baseLogger } from '@{{APP_NAME}}/commons';
 
 const logger = baseLogger.createLogger('commands');
+
+const DEFAULT_COMMANDS_PATH = path.join(import.meta.dirname, '..', 'commands');
+
+/**
+ * Import a module by absolute file path and return its default export, or the
+ * module namespace when it only has named exports (export const data, ...).
+ * @param {string} filePath
+ * @returns {Promise<any>}
+ */
+async function importDefault(filePath) {
+  const loaded = await import(pathToFileURL(filePath).href);
+  return loaded.default ?? loaded;
+}
+
+/**
+ * A loadable module file: a .js file that is not a test.
+ * @param {string} file
+ * @returns {boolean}
+ */
+function isModuleFile(file) {
+  return file.endsWith('.js') && !file.endsWith('.test.js') && !file.endsWith('.spec.js');
+}
 
 /**
  * Load all commands from the commands directory
  * @param {import('discord.js').Client} client
+ * @param {string} [commandsPath] - Directory to load from (defaults to src/commands)
  */
-async function loadCommands(client) {
-  const commandsPath = path.join(__dirname, '..', 'commands');
-  
+async function loadCommands(client, commandsPath = DEFAULT_COMMANDS_PATH) {
   if (!fs.existsSync(commandsPath)) {
     logger.warn('Commands directory not found');
     return;
   }
 
-  const commandFiles = fs.readdirSync(commandsPath).filter((file) => file.endsWith('.js'));
+  const commandFiles = fs.readdirSync(commandsPath).filter(isModuleFile);
 
   for (const file of commandFiles) {
     try {
-      const command = require(path.join(commandsPath, file));
+      const command = await importDefault(path.join(commandsPath, file));
 
       if ('data' in command && 'execute' in command) {
         client.commands.set(command.data.name, command);
@@ -78,7 +100,4 @@ async function registerCommands(client) {
   }
 }
 
-module.exports = {
-  loadCommands,
-  registerCommands,
-};
+export { loadCommands, registerCommands, isModuleFile, importDefault };

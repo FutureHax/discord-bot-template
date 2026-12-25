@@ -1,12 +1,12 @@
 /**
  * Guild Delete event - fired when bot is removed from a server
  */
-const { Events } = require('discord.js');
-const { logger: baseLogger, db } = require('@{{APP_NAME}}/commons');
+import { Events } from 'discord.js';
+import { logger as baseLogger, db } from '@{{APP_NAME}}/commons';
 
 const logger = baseLogger.createLogger('bot');
 
-module.exports = {
+export default {
   name: Events.GuildDelete,
   async execute(guild) {
     logger.info(`Left guild: ${guild.name}`, {

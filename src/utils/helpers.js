@@ -56,7 +56,7 @@ function randomString(length = 16) {
   return result;
 }
 
-module.exports = {
+export {
   formatNumber,
   truncate,
   sleep,

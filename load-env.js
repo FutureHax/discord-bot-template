@@ -1,5 +1,11 @@
 /**
  * Environment loader - loads .env and starts the application
+ *
+ * The bot is imported dynamically so that .env is loaded before any module
+ * reads process.env (static imports would be evaluated first).
  */
-require('dotenv').config();
-require('./src/index.js');
+import dotenv from 'dotenv';
+
+dotenv.config({ quiet: true });
+
+await import('./src/index.js');

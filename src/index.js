@@ -2,9 +2,8 @@
  * {{APP_TITLE}} - Discord Bot Service
  * Main entry point for the Discord bot
  */
-const { Client, GatewayIntentBits, Collection } = require('discord.js');
-const express = require('express');
-const { config, logger: baseLogger, db, redis } = require('@{{APP_NAME}}/commons');
+import { Client, Events, GatewayIntentBits, Collection } from 'discord.js';
+import { config, logger as baseLogger, db, redis } from '@{{APP_NAME}}/commons';
 
 // Create service logger
 const logger = baseLogger.createLogger('bot');
@@ -24,8 +23,9 @@ client.commands = new Collection();
 client.cooldowns = new Collection();
 
 // Load handlers
-const { loadCommands, registerCommands } = require('./loaders/commandLoader');
-const { loadEvents } = require('./loaders/eventLoader');
+import { loadCommands, registerCommands } from './loaders/commandLoader.js';
+import { loadEvents } from './loaders/eventLoader.js';
+import { createHealthApp } from './health.js';
 
 /**
  * Initialize the bot
@@ -44,17 +44,14 @@ async function initialize() {
     await loadCommands(client);
     await loadEvents(client);
 
-    // Login to Discord
-    await client.login(config.discord.token);
-
-    // Register slash commands after ready
-    client.once('ready', async () => {
-      logger.info(`Logged in as ${client.user.tag}`);
-      logger.info(`Serving ${client.guilds.cache.size} guilds`);
-
-      // Register slash commands
+    // Register slash commands once the client is ready. The listener is added
+    // before login so the event cannot be missed.
+    client.once(Events.ClientReady, async () => {
       await registerCommands(client);
     });
+
+    // Login to Discord
+    await client.login(config.discord.token);
   } catch (error) {
     logger.error('Failed to initialize bot', { error: error.message, stack: error.stack });
     process.exit(1);
@@ -65,47 +62,15 @@ async function initialize() {
  * Health check Express server
  */
 function startHealthServer() {
-  const app = express();
-
-  // Health check endpoint
-  app.get('/health', async (req, res) => {
-    const dbHealthy = await db.healthCheck();
-    const redisHealthy = await redis.healthCheck();
-    const discordHealthy = client.isReady();
-
-    const healthy = dbHealthy && redisHealthy && discordHealthy;
-
-    res.status(healthy ? 200 : 503).json({
-      status: healthy ? 'healthy' : 'unhealthy',
-      timestamp: new Date().toISOString(),
-      services: {
-        database: dbHealthy ? 'up' : 'down',
-        redis: redisHealthy ? 'up' : 'down',
-        discord: discordHealthy ? 'connected' : 'disconnected',
-      },
-      discord: discordHealthy ? {
-        guilds: client.guilds.cache.size,
-        user: client.user?.tag,
-      } : null,
-    });
-  });
-
-  // Readiness probe
-  app.get('/ready', (req, res) => {
-    if (client.isReady()) {
-      res.status(200).json({ status: 'ready' });
-    } else {
-      res.status(503).json({ status: 'not ready' });
-    }
-  });
-
-  // Liveness probe
-  app.get('/live', (req, res) => {
-    res.status(200).json({ status: 'alive' });
-  });
+  const app = createHealthApp(client);
 
   const port = config.bot.port;
-  app.listen(port, () => {
+  // Express 5 passes listen errors (for example EADDRINUSE) to the callback
+  app.listen(port, (error) => {
+    if (error) {
+      logger.error('Failed to start health server', { error: error.message });
+      process.exit(1);
+    }
     logger.info(`Health server listening on port ${port}`);
   });
 }

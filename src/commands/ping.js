@@ -1,18 +1,19 @@
 /**
  * Ping command - check bot latency
  */
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 
-module.exports = {
+export default {
   data: new SlashCommandBuilder()
     .setName('ping')
     .setDescription('Check bot latency and response time'),
   cooldown: 5,
   async execute(interaction) {
-    const sent = await interaction.reply({
+    const response = await interaction.reply({
       content: 'Pinging...',
-      fetchReply: true,
+      withResponse: true,
     });
+    const sent = response.resource.message;
 
     const latency = sent.createdTimestamp - interaction.createdTimestamp;
     const apiLatency = Math.round(interaction.client.ws.ping);

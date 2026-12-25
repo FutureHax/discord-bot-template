@@ -1,49 +1,47 @@
 # ============================================================================
 # Discord Bot Service Dockerfile
 # Multi-stage build for production
+#
+# Build context: the repository root (npm workspaces, one root package-lock.json).
+# Every stage copies all workspace manifests so `npm ci` can check them against
+# the lock file, then installs only the workspaces this image needs.
 # ============================================================================
 
-ARG BASE_IMAGE={{DOCKER_REGISTRY}}/{{APP_NAME}}-base:latest
-
-# Stage 1: Builder
-FROM node:20-alpine AS builder
+# Stage 1: generate the Prisma client (needs the prisma CLI, a dev dependency of commons)
+FROM node:24-alpine AS prisma
 WORKDIR /app
 
-# Install build dependencies
-RUN apk add --no-cache libc6-compat python3 make g++
+RUN apk add --no-cache libc6-compat openssl
 
-# Copy all package files
-COPY package*.json ./
-COPY commons/package*.json ./commons/
+COPY package.json package-lock.json ./
+COPY commons/package.json ./commons/
+COPY api-service/package.json ./api-service/
+COPY dashboard/package.json ./dashboard/
 
-# Install all dependencies (including devDependencies for build)
-RUN npm ci && npm cache clean --force
+RUN npm ci --ignore-scripts --workspace=commons && npm cache clean --force
 
-# Copy source files
-COPY commons/ ./commons/
-COPY src/ ./src/
-COPY load-env.js ./
-
-# Generate Prisma client
-RUN cd commons && npx prisma generate
+COPY commons/prisma ./commons/prisma
+RUN npx prisma generate --schema=./commons/prisma/schema.prisma
 
 # ============================================================================
-# Production dependencies only
+# Production dependencies only (root bot + commons)
 # ============================================================================
-FROM node:20-alpine AS prod-deps
+FROM node:24-alpine AS prod-deps
 WORKDIR /app
 
 RUN apk add --no-cache libc6-compat
 
-COPY package*.json ./
-COPY commons/package*.json ./commons/
+COPY package.json package-lock.json ./
+COPY commons/package.json ./commons/
+COPY api-service/package.json ./api-service/
+COPY dashboard/package.json ./dashboard/
 
-RUN npm ci --only=production && npm cache clean --force
+RUN npm ci --ignore-scripts --omit=dev --workspace=commons --include-workspace-root && npm cache clean --force
 
 # ============================================================================
 # Final production image
 # ============================================================================
-FROM node:20-alpine AS runner
+FROM node:24-alpine AS runner
 WORKDIR /app
 
 # Add labels
@@ -51,18 +49,20 @@ LABEL org.opencontainers.image.source="https://github.com/{{GITHUB_ORG}}/{{APP_N
 LABEL org.opencontainers.image.description="{{APP_TITLE}} Discord Bot"
 
 # Install runtime dependencies
-RUN apk add --no-cache dumb-init
+RUN apk add --no-cache dumb-init openssl
 
 # Add non-root user
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 appuser
 
-# Copy production dependencies
+# Production dependencies. node_modules/@{{APP_NAME}}/commons is a symlink to
+# ../../commons, which is copied below.
 COPY --from=prod-deps --chown=appuser:nodejs /app/node_modules ./node_modules
-COPY --from=builder --chown=appuser:nodejs /app/commons ./commons
-COPY --from=builder --chown=appuser:nodejs /app/src ./src
-COPY --from=builder --chown=appuser:nodejs /app/load-env.js ./
-COPY --chown=appuser:nodejs package.json ./
+# Generated Prisma client (hoisted next to @prisma/client)
+COPY --from=prisma --chown=appuser:nodejs /app/node_modules/.prisma ./node_modules/.prisma
+COPY --chown=appuser:nodejs commons/ ./commons/
+COPY --chown=appuser:nodejs src/ ./src/
+COPY --chown=appuser:nodejs load-env.js package.json ./
 
 USER appuser
 

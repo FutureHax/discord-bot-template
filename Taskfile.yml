@@ -22,12 +22,9 @@ tasks:
       - task --list
 
   install:
-    desc: "Install all dependencies"
+    desc: "Install all dependencies (root bot and every npm workspace)"
     cmds:
       - npm ci
-      - cd commons && npm ci
-      - cd api-service && npm ci
-      - cd dashboard && npm ci
 
   dev:
     desc: "Start bot in development mode"
@@ -54,8 +51,7 @@ tasks:
     desc: "Run linting on all services"
     cmds:
       - npm run lint
-      - cd api-service && npm run lint
-      - cd dashboard && npm run lint
+      - npm run lint --workspace=dashboard
 
   lint:fix:
     desc: "Fix linting issues"

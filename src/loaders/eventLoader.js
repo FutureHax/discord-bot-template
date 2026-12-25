@@ -1,30 +1,32 @@
 /**
  * Event loader - dynamically loads event handlers
  */
-const fs = require('fs');
-const path = require('path');
-const { logger: baseLogger } = require('@{{APP_NAME}}/commons');
+import fs from 'node:fs';
+import path from 'node:path';
+import { logger as baseLogger } from '@{{APP_NAME}}/commons';
+import { importDefault, isModuleFile } from './commandLoader.js';
 
 const logger = baseLogger.createLogger('events');
+
+const DEFAULT_EVENTS_PATH = path.join(import.meta.dirname, '..', 'events');
 
 /**
  * Load all events from the events directory
  * @param {import('discord.js').Client} client
+ * @param {string} [eventsPath] - Directory to load from (defaults to src/events)
  */
-async function loadEvents(client) {
-  const eventsPath = path.join(__dirname, '..', 'events');
-  
+async function loadEvents(client, eventsPath = DEFAULT_EVENTS_PATH) {
   if (!fs.existsSync(eventsPath)) {
     logger.warn('Events directory not found');
     return;
   }
 
-  const eventFiles = fs.readdirSync(eventsPath).filter((file) => file.endsWith('.js'));
+  const eventFiles = fs.readdirSync(eventsPath).filter(isModuleFile);
   let loadedCount = 0;
 
   for (const file of eventFiles) {
     try {
-      const event = require(path.join(eventsPath, file));
+      const event = await importDefault(path.join(eventsPath, file));
 
       if ('name' in event && 'execute' in event) {
         if (event.once) {
@@ -45,6 +47,4 @@ async function loadEvents(client) {
   logger.info(`Loaded ${loadedCount} events`);
 }
 
-module.exports = {
-  loadEvents,
-};
+export { loadEvents };

@@ -3,8 +3,14 @@
   "version": "1.0.0",
   "displayName": "{{APP_TITLE}}",
   "description": "{{APP_TITLE}} - Discord Bot with multi-service architecture",
+  "type": "module",
   "private": true,
   "main": "src/index.js",
+  "workspaces": [
+    "commons",
+    "api-service",
+    "dashboard"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/{{GITHUB_ORG}}/{{APP_NAME}}.git"
@@ -13,7 +19,7 @@
     "start": "node load-env.js",
     "dev": "nodemon load-env.js",
     "watch": "nodemon load-env.js",
-    "lint": "ESLINT_USE_FLAT_CONFIG=false eslint .",
+    "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -28,31 +34,33 @@
     "docker:build:local": "docker buildx bake app-local"
   },
   "dependencies": {
-    "@{{APP_NAME}}/commons": "file:commons",
+    "@{{APP_NAME}}/commons": "*",
     "cors": "^2.8.5",
-    "discord.js": "^14.16.3",
-    "dotenv": "^16.4.7",
-    "express": "^4.21.2"
+    "discord.js": "^14.29.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
   },
   "devDependencies": {
-    "@commitlint/cli": "^19.8.1",
-    "@commitlint/config-conventional": "^19.8.1",
-    "@semantic-release/changelog": "^6.0.3",
+    "@commitlint/cli": "^21.2.2",
+    "@commitlint/config-conventional": "^21.2.2",
+    "@eslint/js": "^9.39.5",
+    "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/commit-analyzer": "^13.0.1",
-    "@semantic-release/exec": "^6.0.3",
-    "@semantic-release/git": "^10.0.1",
-    "@semantic-release/github": "^10.0.1",
-    "@semantic-release/npm": "^12.0.2",
-    "@semantic-release/release-notes-generator": "^14.0.3",
-    "eslint": "^9.34.0",
+    "@semantic-release/exec": "^7.1.0",
+    "@semantic-release/git": "^11.0.1",
+    "@semantic-release/github": "^12.0.9",
+    "@semantic-release/npm": "^13.1.5",
+    "@semantic-release/release-notes-generator": "^14.1.1",
+    "conventional-changelog-conventionalcommits": "^9.3.1",
+    "eslint": "^9.39.5",
+    "globals": "^17.12.0",
     "husky": "^9.1.7",
-    "lerna": "^8.2.2",
-    "lint-staged": "^16.1.5",
-    "nodemon": "^3.1.9",
-    "prettier": "^3.6.2",
-    "semantic-release": "^24.2.7",
+    "lint-staged": "^17.5.0",
+    "nodemon": "^3.1.14",
+    "prettier": "^3.9.6",
+    "semantic-release": "^25.0.9",
     "semantic-release-helm3": "^2.10.0",
-    "vitest": "^3.0.0"
+    "vitest": "^5.0.0"
   },
   "engines": {
     "node": ">=24",
@@ -65,11 +73,14 @@
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
-      "eslint --fix",
+      "eslint --fix --no-warn-ignored",
       "prettier --write"
     ],
     "*.{json,md,yaml,yml}": [
       "prettier --write"
     ]
+  },
+  "overrides": {
+    "@types/react": "19.3.4"
   }
 }

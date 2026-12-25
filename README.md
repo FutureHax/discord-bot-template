@@ -40,7 +40,7 @@ A production-ready Discord bot template with multi-service architecture, featuri
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 24+ (see `.nvmrc`)
 - Docker
 - PostgreSQL (local or cloud)
 - Discord Bot Token
@@ -51,11 +51,17 @@ A production-ready Discord bot template with multi-service architecture, featuri
    ```bash
    git clone https://github.com/{{GITHUB_ORG}}/{{APP_NAME}}.git
    cd {{APP_NAME}}
-   npm install
-   cd commons && npm install && cd ..
-   cd api-service && npm install && cd ..
-   cd dashboard && npm install && cd ..
+   npm ci
    ```
+
+   The repository is one npm workspace: the root package is the bot, and
+   `commons`, `api-service` and `dashboard` are workspaces. One `npm ci` (or
+   `npm install`) at the root installs all of them from the single root
+   `package-lock.json`. Add a dependency to one of them with
+   `npm install <pkg> --workspace=api-service`.
+
+   After replacing the `{{...}}` placeholders (see [Using the Template](#using-the-template)),
+   run `npm install` once so the lock file picks up your package names.
 
 2. **Configure environment**
    ```bash
@@ -76,10 +82,10 @@ A production-ready Discord bot template with multi-service architecture, featuri
    npm run dev
    
    # Terminal 2 - API
-   cd api-service && npm run dev
+   npm run dev --workspace=api-service
    
    # Terminal 3 - Dashboard
-   cd dashboard && npm run dev
+   npm run dev --workspace=dashboard
    ```
 
 ### Using the Template
@@ -130,6 +136,8 @@ A production-ready Discord bot template with multi-service architecture, featuri
 ├── chart/{{APP_NAME}}/     # Helm chart
 ├── flux/                   # Flux GitOps configs
 ├── .github/workflows/      # CI/CD pipelines
+├── package.json            # Bot package and npm workspaces root
+├── package-lock.json       # The only lock file (all workspaces)
 ├── Dockerfile              # Bot Dockerfile
 ├── docker-bake.hcl         # Multi-service builds
 └── Taskfile.yml            # Task automation
@@ -145,6 +153,27 @@ The bot includes these example slash commands:
 | `/help` | Show available commands |
 | `/status` | Display bot status |
 | `/setup` | Configure server settings (Admin) |
+
+The bot, `commons` and `api-service` are ES modules (`"type": "module"`). A
+command is a file in `src/commands/` whose default export has `data` and
+`execute`; an event is a file in `src/events/` whose default export has `name`
+and `execute` (and optionally `once`). The loaders pick them up with a dynamic
+`import()`:
+
+```js
+import { SlashCommandBuilder } from 'discord.js';
+
+export default {
+  data: new SlashCommandBuilder().setName('hello').setDescription('Say hello'),
+  cooldown: 5, // seconds, optional (default 3)
+  async execute(interaction) {
+    await interaction.reply('Hello!');
+  },
+};
+```
+
+Relative imports need the file extension (`./utils/helpers.js`). Tool configs
+that must stay CommonJS use `.cjs` (`.releaserc.cjs`, `commitlint.config.cjs`).
 
 ## Documentation
 

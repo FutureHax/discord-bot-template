@@ -23,6 +23,7 @@ build/
 # Testing
 coverage/
 **/__tests__/
+**/__fixtures__/
 **/*.test.js
 **/*.spec.js
 
@@ -42,7 +43,7 @@ flux/
 
 # CI/CD
 .github/
-.releaserc.js
+.releaserc.cjs
 
 # Misc
 .DS_Store

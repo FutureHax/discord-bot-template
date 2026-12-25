@@ -1,11 +1,11 @@
 /**
  * Status command - show bot status and statistics
  */
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
-const { db, redis } = require('@{{APP_NAME}}/commons');
-const os = require('os');
+import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
+import { db, redis } from '@{{APP_NAME}}/commons';
+import os from 'os';
 
-module.exports = {
+export default {
   data: new SlashCommandBuilder()
     .setName('status')
     .setDescription('Show bot status and system information'),

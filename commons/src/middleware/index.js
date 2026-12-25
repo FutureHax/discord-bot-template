@@ -1,12 +1,10 @@
 /**
  * Express middleware collection
  */
-const errorHandler = require('./errorHandler');
-const apiKeyAuth = require('./apiKeyAuth');
-const requestLogger = require('./requestLogger');
+import errorHandler from './errorHandler.js';
+import apiKeyAuth from './apiKeyAuth.js';
+import requestLogger from './requestLogger.js';
 
-module.exports = {
-  errorHandler,
-  apiKeyAuth,
-  requestLogger,
-};
+export { errorHandler, apiKeyAuth, requestLogger };
+
+export default { errorHandler, apiKeyAuth, requestLogger };

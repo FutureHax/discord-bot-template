@@ -1,8 +1,8 @@
 /**
  * Winston-based structured logging
  */
-const winston = require('winston');
-const config = require('../config');
+import winston from 'winston';
+import config from '../config.js';
 
 const { combine, timestamp, printf, colorize, errors } = winston.format;
 
@@ -60,4 +60,5 @@ const logger = createLogger();
 // Attach factory method
 logger.createLogger = createLogger;
 
-module.exports = logger;
+export { createLogger };
+export default logger;

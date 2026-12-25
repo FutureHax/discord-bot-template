@@ -1,7 +1,9 @@
 /**
  * Global error handler middleware
  */
-const logger = require('../utils/logger').createLogger('error');
+import { createLogger } from '../utils/logger.js';
+
+const logger = createLogger('error');
 
 /**
  * Express error handler middleware
@@ -35,4 +37,4 @@ function errorHandler(err, req, res, _next) {
   });
 }
 
-module.exports = errorHandler;
+export default errorHandler;

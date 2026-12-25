@@ -2,6 +2,7 @@
   "name": "@{{APP_NAME}}/commons",
   "version": "1.0.0",
   "description": "Shared utilities and configuration for {{APP_TITLE}}",
+  "type": "module",
   "main": "src/index.js",
   "exports": {
     ".": "./src/index.js",
@@ -30,5 +31,9 @@
   "prisma": {
     "schema": "prisma/schema.prisma",
     "seed": "node prisma/seed.js"
+  },
+  "engines": {
+    "node": ">=24",
+    "npm": ">=11"
   }
 }

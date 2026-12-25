@@ -11,8 +11,8 @@ jobs:
   build-check:
     name: Build Check
     runs-on: ubuntu-latest
-    # The template ships no lock files and still has its {{...}} tokens, so the
-    # images cannot build until a repository is created from it.
+    # The template still has its {{...}} tokens (package names and the lock file
+    # included), so the images cannot build until a repository is created from it.
     if: github.repository != 'FutureHax/discord-bot-template'
     steps:
       - name: Checkout

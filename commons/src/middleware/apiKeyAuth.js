@@ -1,8 +1,10 @@
 /**
  * API key authentication middleware
  */
-const config = require('../config');
-const logger = require('../utils/logger').createLogger('auth');
+import config from '../config.js';
+import { createLogger } from '../utils/logger.js';
+
+const logger = createLogger('auth');
 
 /**
  * Validate API key from request headers
@@ -56,5 +58,7 @@ function optionalApiKeyAuth(req, res, next) {
   next();
 }
 
-module.exports = apiKeyAuth;
-module.exports.optional = optionalApiKeyAuth;
+apiKeyAuth.optional = optionalApiKeyAuth;
+
+export { optionalApiKeyAuth };
+export default apiKeyAuth;

@@ -1,9 +1,11 @@
 /**
  * Redis client for caching and pub/sub
  */
-const Redis = require('ioredis');
-const config = require('../config');
-const logger = require('../utils/logger').createLogger('redis');
+import Redis from 'ioredis';
+import config from '../config.js';
+import { createLogger } from '../utils/logger.js';
+
+const logger = createLogger('redis');
 
 let client = null;
 let subscriber = null;
@@ -196,7 +198,7 @@ const cache = {
   },
 };
 
-module.exports = {
+const redis = {
   getClient,
   getSubscriber,
   createClient,
@@ -205,3 +207,6 @@ module.exports = {
   healthCheck,
   cache,
 };
+
+export { getClient, getSubscriber, createClient, connect, disconnect, healthCheck, cache };
+export default redis;
