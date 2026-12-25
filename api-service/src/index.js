@@ -2,10 +2,11 @@
  * {{APP_TITLE}} - API Service
  * Express REST API for bot management
  */
-require('dotenv').config({ path: '../.env', quiet: true });
+// Loads .env before commons reads process.env. Must stay the first import.
+import './env.js';
 
-const { config, logger: baseLogger, db, redis } = require('@{{APP_NAME}}/commons');
-const { createApp } = require('./app');
+import { config, logger as baseLogger, db, redis } from '@{{APP_NAME}}/commons';
+import { createApp } from './app.js';
 
 // Create service logger
 const logger = baseLogger.createLogger('api');

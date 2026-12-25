@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-const { config, db, redis } = require('@{{APP_NAME}}/commons');
-const { createApp } = require('./app');
+import { config, db, redis } from '@{{APP_NAME}}/commons';
+import { createApp } from './app.js';
 
 const API_KEY = 'test-key';
 

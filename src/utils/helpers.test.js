@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-const { formatNumber, truncate, snowflakeToDate, randomString } = require('./helpers');
+import { formatNumber, truncate, snowflakeToDate, randomString } from './helpers.js';
 
 describe('formatNumber', () => {
   it('formats numbers with commas', () => {

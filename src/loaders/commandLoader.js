@@ -1,14 +1,26 @@
 /**
  * Command loader - dynamically loads slash commands
  */
-const fs = require('fs');
-const path = require('path');
-const { REST, Routes } = require('discord.js');
-const { config, logger: baseLogger } = require('@{{APP_NAME}}/commons');
+import fs from 'node:fs';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { REST, Routes } from 'discord.js';
+import { config, logger as baseLogger } from '@{{APP_NAME}}/commons';
 
 const logger = baseLogger.createLogger('commands');
 
-const DEFAULT_COMMANDS_PATH = path.join(__dirname, '..', 'commands');
+const DEFAULT_COMMANDS_PATH = path.join(import.meta.dirname, '..', 'commands');
+
+/**
+ * Import a module by absolute file path and return its default export, or the
+ * module namespace when it only has named exports (export const data, ...).
+ * @param {string} filePath
+ * @returns {Promise<any>}
+ */
+async function importDefault(filePath) {
+  const loaded = await import(pathToFileURL(filePath).href);
+  return loaded.default ?? loaded;
+}
 
 /**
  * A loadable module file: a .js file that is not a test.
@@ -34,7 +46,7 @@ async function loadCommands(client, commandsPath = DEFAULT_COMMANDS_PATH) {
 
   for (const file of commandFiles) {
     try {
-      const command = require(path.join(commandsPath, file));
+      const command = await importDefault(path.join(commandsPath, file));
 
       if ('data' in command && 'execute' in command) {
         client.commands.set(command.data.name, command);
@@ -88,8 +100,4 @@ async function registerCommands(client) {
   }
 }
 
-module.exports = {
-  loadCommands,
-  isModuleFile,
-  registerCommands,
-};
+export { loadCommands, registerCommands, isModuleFile, importDefault };

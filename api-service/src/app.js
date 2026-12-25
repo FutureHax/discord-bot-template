@@ -2,14 +2,14 @@
  * {{APP_TITLE}} - API Service
  * Express app (routes and middleware), without the listener
  */
-const express = require('express');
-const cors = require('cors');
-const helmet = require('helmet');
-const { rateLimit } = require('express-rate-limit');
-const { config, db, redis, middleware } = require('@{{APP_NAME}}/commons');
-const usersRouter = require('./routes/users');
-const serversRouter = require('./routes/servers');
-const statsRouter = require('./routes/stats');
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
+import { config, db, redis, middleware } from '@{{APP_NAME}}/commons';
+import usersRouter from './routes/users.js';
+import serversRouter from './routes/servers.js';
+import statsRouter from './routes/stats.js';
 
 /**
  * Build the Express app. It does not listen and does not connect to anything,
@@ -96,4 +96,4 @@ function createApp() {
   return app;
 }
 
-module.exports = { createApp };
+export { createApp };

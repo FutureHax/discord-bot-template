@@ -1,12 +1,12 @@
 /**
  * Ready event - fired when the bot is connected and ready
  */
-const { ActivityType, Events } = require('discord.js');
-const { logger: baseLogger } = require('@{{APP_NAME}}/commons');
+import { ActivityType, Events } from 'discord.js';
+import { logger as baseLogger } from '@{{APP_NAME}}/commons';
 
 const logger = baseLogger.createLogger('bot');
 
-module.exports = {
+export default {
   name: Events.ClientReady,
   once: true,
   execute(client) {

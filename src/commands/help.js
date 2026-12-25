@@ -1,9 +1,9 @@
 /**
  * Help command - display available commands
  */
-const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
+import { SlashCommandBuilder, EmbedBuilder, MessageFlags } from 'discord.js';
 
-module.exports = {
+export default {
   data: new SlashCommandBuilder()
     .setName('help')
     .setDescription('Display available commands and information')

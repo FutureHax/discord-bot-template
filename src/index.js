@@ -2,8 +2,8 @@
  * {{APP_TITLE}} - Discord Bot Service
  * Main entry point for the Discord bot
  */
-const { Client, Events, GatewayIntentBits, Collection } = require('discord.js');
-const { config, logger: baseLogger, db, redis } = require('@{{APP_NAME}}/commons');
+import { Client, Events, GatewayIntentBits, Collection } from 'discord.js';
+import { config, logger as baseLogger, db, redis } from '@{{APP_NAME}}/commons';
 
 // Create service logger
 const logger = baseLogger.createLogger('bot');
@@ -23,9 +23,9 @@ client.commands = new Collection();
 client.cooldowns = new Collection();
 
 // Load handlers
-const { loadCommands, registerCommands } = require('./loaders/commandLoader');
-const { loadEvents } = require('./loaders/eventLoader');
-const { createHealthApp } = require('./health');
+import { loadCommands, registerCommands } from './loaders/commandLoader.js';
+import { loadEvents } from './loaders/eventLoader.js';
+import { createHealthApp } from './health.js';
 
 /**
  * Initialize the bot

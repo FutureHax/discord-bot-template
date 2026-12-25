@@ -1,12 +1,12 @@
 /**
  * Interaction Create event - handles slash commands and other interactions
  */
-const { Events, Collection, MessageFlags } = require('discord.js');
-const { logger: baseLogger } = require('@{{APP_NAME}}/commons');
+import { Events, Collection, MessageFlags } from 'discord.js';
+import { logger as baseLogger } from '@{{APP_NAME}}/commons';
 
 const logger = baseLogger.createLogger('commands');
 
-module.exports = {
+export default {
   name: Events.InteractionCreate,
   async execute(interaction) {
     // Handle slash commands

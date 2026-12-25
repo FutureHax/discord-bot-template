@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-const path = require('node:path');
-const { Collection, REST, Routes } = require('discord.js');
-const { config } = require('@{{APP_NAME}}/commons');
-const { loadCommands, registerCommands, isModuleFile } = require('./commandLoader');
+import path from 'node:path';
+import { Collection, REST, Routes } from 'discord.js';
+import { config } from '@{{APP_NAME}}/commons';
+import { loadCommands, registerCommands, isModuleFile } from './commandLoader.js';
 
-const fixtures = path.join(__dirname, '__fixtures__', 'commands');
+const fixtures = path.join(import.meta.dirname, '__fixtures__', 'commands');
 
 function fakeClient() {
   return { commands: new Collection() };

@@ -1,7 +1,11 @@
 /**
  * Prisma seed script - populates initial data
  */
-const { PrismaClient } = require('@prisma/client');
+// @prisma/client is CommonJS and its named exports are not statically
+// detectable, so take them from the default export.
+import prismaClientPackage from '@prisma/client';
+
+const { PrismaClient } = prismaClientPackage;
 
 const prisma = new PrismaClient();
 

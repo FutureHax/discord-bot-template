@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "displayName": "{{APP_TITLE}}",
   "description": "{{APP_TITLE}} - Discord Bot with multi-service architecture",
+  "type": "module",
   "private": true,
   "main": "src/index.js",
   "workspaces": [

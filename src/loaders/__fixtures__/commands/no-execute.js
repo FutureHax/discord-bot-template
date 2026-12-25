@@ -1,4 +1,4 @@
 // Invalid on purpose: a command needs both "data" and "execute".
-module.exports = {
+export default {
   data: { name: 'no-execute', description: 'Missing execute' },
 };

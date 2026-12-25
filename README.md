@@ -154,6 +154,27 @@ The bot includes these example slash commands:
 | `/status` | Display bot status |
 | `/setup` | Configure server settings (Admin) |
 
+The bot, `commons` and `api-service` are ES modules (`"type": "module"`). A
+command is a file in `src/commands/` whose default export has `data` and
+`execute`; an event is a file in `src/events/` whose default export has `name`
+and `execute` (and optionally `once`). The loaders pick them up with a dynamic
+`import()`:
+
+```js
+import { SlashCommandBuilder } from 'discord.js';
+
+export default {
+  data: new SlashCommandBuilder().setName('hello').setDescription('Say hello'),
+  cooldown: 5, // seconds, optional (default 3)
+  async execute(interaction) {
+    await interaction.reply('Hello!');
+  },
+};
+```
+
+Relative imports need the file extension (`./utils/helpers.js`). Tool configs
+that must stay CommonJS use `.cjs` (`.releaserc.cjs`, `commitlint.config.cjs`).
+
 ## Documentation
 
 - [GCP Setup Guide](docs/GCP_SETUP.md)

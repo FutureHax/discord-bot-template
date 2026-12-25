@@ -1,10 +1,10 @@
 /**
  * Setup command - configure bot settings for the server
  */
-const { SlashCommandBuilder, EmbedBuilder, MessageFlags, PermissionFlagsBits } = require('discord.js');
-const { db } = require('@{{APP_NAME}}/commons');
+import { SlashCommandBuilder, EmbedBuilder, MessageFlags, PermissionFlagsBits } from 'discord.js';
+import { db } from '@{{APP_NAME}}/commons';
 
-module.exports = {
+export default {
   data: new SlashCommandBuilder()
     .setName('setup')
     .setDescription('Configure bot settings for this server')

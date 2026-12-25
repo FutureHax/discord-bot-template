@@ -1,7 +1,7 @@
 /**
  * API client for communicating with the API service
  */
-const { config, logger: baseLogger } = require('@{{APP_NAME}}/commons');
+import { config, logger as baseLogger } from '@{{APP_NAME}}/commons';
 
 const logger = baseLogger.createLogger('api-client');
 
@@ -88,4 +88,5 @@ class ApiClient {
   }
 }
 
-module.exports = new ApiClient();
+export { ApiClient };
+export default new ApiClient();

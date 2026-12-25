@@ -1,6 +1,6 @@
 const calls = [];
 
-module.exports = {
+export default {
   name: 'fixtureThing',
   calls,
   execute(...args) {

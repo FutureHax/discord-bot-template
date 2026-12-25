@@ -1,8 +1,8 @@
 /**
  * Health check Express app for the bot (liveness, readiness, health)
  */
-const express = require('express');
-const { db, redis } = require('@{{APP_NAME}}/commons');
+import express from 'express';
+import { db, redis } from '@{{APP_NAME}}/commons';
 
 /**
  * Build the health app. It does not listen.
@@ -54,4 +54,4 @@ function createHealthApp(client) {
   return app;
 }
 
-module.exports = { createHealthApp };
+export { createHealthApp };

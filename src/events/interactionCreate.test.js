@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-const { Collection, Events, MessageFlags } = require('discord.js');
-const interactionCreate = require('./interactionCreate');
+import { Collection, Events, MessageFlags } from 'discord.js';
+import interactionCreate from './interactionCreate.js';
 
 function fakeClient(commands = []) {
   const client = { commands: new Collection(), cooldowns: new Collection() };

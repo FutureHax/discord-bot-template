@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-const ping = require('./ping');
+import ping from './ping.js';
 
 describe('ping command', () => {
   it('asks for the response and reads latency from the reply message', async () => {

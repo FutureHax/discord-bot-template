@@ -1,10 +1,12 @@
 import { describe, it, expect } from 'vitest';
-const path = require('node:path');
-const { EventEmitter } = require('node:events');
-const { Events } = require('discord.js');
-const { loadEvents } = require('./eventLoader');
+import path from 'node:path';
+import { EventEmitter } from 'node:events';
+import { Events } from 'discord.js';
+import { loadEvents } from './eventLoader.js';
+import onThing from './__fixtures__/events/on-thing.js';
+import onceThing from './__fixtures__/events/once-thing.js';
 
-const fixtures = path.join(__dirname, '__fixtures__', 'events');
+const fixtures = path.join(import.meta.dirname, '__fixtures__', 'events');
 
 describe('loadEvents', () => {
   it('registers on/once handlers and skips invalid and failing files', async () => {
@@ -14,8 +16,6 @@ describe('loadEvents', () => {
 
     expect(client.eventNames().sort()).toEqual(['fixtureOnce', 'fixtureThing']);
 
-    const onThing = require('./__fixtures__/events/on-thing.js');
-    const onceThing = require('./__fixtures__/events/once-thing.js');
     onThing.calls.length = 0;
     onceThing.calls.length = 0;
 

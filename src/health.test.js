@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-const { db, redis } = require('@{{APP_NAME}}/commons');
-const { createHealthApp } = require('./health');
+import { db, redis } from '@{{APP_NAME}}/commons';
+import { createHealthApp } from './health.js';
 
 function listen(app) {
   return new Promise((resolve, reject) => {

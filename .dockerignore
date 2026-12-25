@@ -43,7 +43,7 @@ flux/
 
 # CI/CD
 .github/
-.releaserc.js
+.releaserc.cjs
 
 # Misc
 .DS_Store

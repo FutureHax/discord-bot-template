@@ -1,7 +1,9 @@
 /**
  * Request logging middleware
  */
-const logger = require('../utils/logger').createLogger('http');
+import { createLogger } from '../utils/logger.js';
+
+const logger = createLogger('http');
 
 /**
  * Log incoming requests
@@ -34,4 +36,4 @@ function requestLogger(req, res, next) {
   next();
 }
 
-module.exports = requestLogger;
+export default requestLogger;

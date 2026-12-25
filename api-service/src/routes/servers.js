@@ -1,8 +1,8 @@
 /**
  * Server routes
  */
-const express = require('express');
-const { db, logger: baseLogger } = require('@{{APP_NAME}}/commons');
+import express from 'express';
+import { db, logger as baseLogger } from '@{{APP_NAME}}/commons';
 
 const router = express.Router();
 const logger = baseLogger.createLogger('api:servers');
@@ -174,4 +174,4 @@ router.delete('/:discordId', async (req, res, next) => {
   }
 });
 
-module.exports = router;
+export default router;
