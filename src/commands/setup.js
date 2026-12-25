@@ -1,7 +1,7 @@
 /**
  * Setup command - configure bot settings for the server
  */
-const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, MessageFlags, PermissionFlagsBits } = require('discord.js');
 const { db } = require('@{{APP_NAME}}/commons');
 
 module.exports = {
@@ -96,7 +96,7 @@ async function handleView(interaction, server) {
     )
     .setTimestamp();
 
-  await interaction.reply({ embeds: [embed], ephemeral: true });
+  await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
 }
 
 async function handlePrefix(interaction, server, prisma) {
@@ -116,7 +116,7 @@ async function handlePrefix(interaction, server, prisma) {
     .setTitle('✅ Prefix Updated')
     .setDescription(`Command prefix has been set to \`${newPrefix}\``);
 
-  await interaction.reply({ embeds: [embed], ephemeral: true });
+  await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
 }
 
 async function handleLogs(interaction, server, prisma) {
@@ -136,5 +136,5 @@ async function handleLogs(interaction, server, prisma) {
     .setTitle('✅ Log Channel Updated')
     .setDescription(`Bot logs will now be sent to ${channel}`);
 
-  await interaction.reply({ embeds: [embed], ephemeral: true });
+  await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
 }

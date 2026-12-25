@@ -1,7 +1,7 @@
 /**
  * Interaction Create event - handles slash commands and other interactions
  */
-const { Events, Collection } = require('discord.js');
+const { Events, Collection, MessageFlags } = require('discord.js');
 const { logger: baseLogger } = require('@{{APP_NAME}}/commons');
 
 const logger = baseLogger.createLogger('commands');
@@ -56,7 +56,7 @@ async function handleCommand(interaction) {
       const timeLeft = (expirationTime - now) / 1000;
       return interaction.reply({
         content: `Please wait ${timeLeft.toFixed(1)} more seconds before using \`/${command.data.name}\` again.`,
-        ephemeral: true,
+        flags: MessageFlags.Ephemeral,
       });
     }
   }
@@ -81,7 +81,7 @@ async function handleCommand(interaction) {
 
     const errorMessage = {
       content: 'There was an error executing this command.',
-      ephemeral: true,
+      flags: MessageFlags.Ephemeral,
     };
 
     if (interaction.replied || interaction.deferred) {

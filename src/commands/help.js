@@ -1,7 +1,7 @@
 /**
  * Help command - display available commands
  */
-const { SlashCommandBuilder, EmbedBuilder } = require('discord.js');
+const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
 
 module.exports = {
   data: new SlashCommandBuilder()
@@ -24,7 +24,7 @@ module.exports = {
       if (!command) {
         return interaction.reply({
           content: `Command \`${commandName}\` not found.`,
-          ephemeral: true,
+          flags: MessageFlags.Ephemeral,
         });
       }
 
@@ -44,7 +44,7 @@ module.exports = {
         embed.addFields({ name: 'Options', value: optionsText });
       }
 
-      return interaction.reply({ embeds: [embed], ephemeral: true });
+      return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
     }
 
     // Show all commands
@@ -67,6 +67,6 @@ module.exports = {
       text: 'Use /help <command> for more info on a specific command',
     });
 
-    await interaction.reply({ embeds: [embed], ephemeral: true });
+    await interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
   },
 };

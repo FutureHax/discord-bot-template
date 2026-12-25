@@ -1,7 +1,7 @@
 /**
  * Ready event - fired when the bot is connected and ready
  */
-const { Events } = require('discord.js');
+const { ActivityType, Events } = require('discord.js');
 const { logger: baseLogger } = require('@{{APP_NAME}}/commons');
 
 const logger = baseLogger.createLogger('bot');
@@ -15,7 +15,7 @@ module.exports = {
 
     // Set bot presence
     client.user.setPresence({
-      activities: [{ name: '/help | {{APP_TITLE}}', type: 3 }], // Watching
+      activities: [{ name: '/help | {{APP_TITLE}}', type: ActivityType.Watching }],
       status: 'online',
     });
   },

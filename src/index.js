@@ -2,7 +2,7 @@
  * {{APP_TITLE}} - Discord Bot Service
  * Main entry point for the Discord bot
  */
-const { Client, GatewayIntentBits, Collection } = require('discord.js');
+const { Client, Events, GatewayIntentBits, Collection } = require('discord.js');
 const express = require('express');
 const { config, logger: baseLogger, db, redis } = require('@{{APP_NAME}}/commons');
 
@@ -44,17 +44,14 @@ async function initialize() {
     await loadCommands(client);
     await loadEvents(client);
 
-    // Login to Discord
-    await client.login(config.discord.token);
-
-    // Register slash commands after ready
-    client.once('ready', async () => {
-      logger.info(`Logged in as ${client.user.tag}`);
-      logger.info(`Serving ${client.guilds.cache.size} guilds`);
-
-      // Register slash commands
+    // Register slash commands once the client is ready. The listener is added
+    // before login so the event cannot be missed.
+    client.once(Events.ClientReady, async () => {
       await registerCommands(client);
     });
+
+    // Login to Discord
+    await client.login(config.discord.token);
   } catch (error) {
     logger.error('Failed to initialize bot', { error: error.message, stack: error.stack });
     process.exit(1);
