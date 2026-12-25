@@ -1,39 +1,17 @@
 name: Bump shared-tooling
 
-# futurehax-shared-tooling sends this event on every push to its main branch,
-# so the .shared-tooling submodule (hook scripts, secret scanner) stays current.
+# futurehax-shared-tooling sends this event on each push to its main branch.
+# The shared workflow moves the .shared-tooling submodule to that commit.
 on:
   repository_dispatch:
     types: [bump-shared-tooling]
-
-# One bump at a time: a second event waits instead of racing the first to push.
-concurrency:
-  group: bump-shared-tooling
-  cancel-in-progress: false
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
   bump:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Update submodule to latest
-        run: |
-          git submodule update --init --remote .shared-tooling
-          if git diff --quiet .shared-tooling; then
-            echo "Already up to date"
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add .shared-tooling
-          git commit -m "build(deps): update shared-tooling"
-          # The branch may have moved since checkout. The commit only changes the
-          # submodule pointer, so replaying it on the new tip is safe.
-          git pull --rebase origin "${GITHUB_REF_NAME}"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+    uses: FutureHax/futurehax-shared-tooling/.github/workflows/bump-consumer.yml@main
+    with:
+      sha: ${{ github.event.client_payload.sha || '' }}
