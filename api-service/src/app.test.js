@@ -103,6 +103,22 @@ describe('api-service app', () => {
       expect(await res.json()).toEqual({ success: false, error: { message: 'Not found', code: 'NOT_FOUND' } });
     });
 
+    it('rate limits /api after 100 requests in the window, but not the probes', async () => {
+      const codes = [];
+      for (let i = 0; i < 101; i++) {
+        codes.push((await fetch(`${base}/api/users`, { headers: auth })).status);
+      }
+      expect(codes.slice(0, 100).every((code) => code === 200)).toBe(true);
+      expect(codes[100]).toBe(429);
+
+      const limited = await fetch(`${base}/api/users`, { headers: auth });
+      expect(await limited.json()).toEqual({
+        success: false,
+        error: { message: 'Too many requests', code: 'RATE_LIMITED' },
+      });
+      expect((await fetch(`${base}/live`)).status).toBe(200);
+    });
+
     it('sends route errors to the error handler', async () => {
       prisma.user.findMany.mockRejectedValue(new Error('db exploded'));
       const res = await fetch(`${base}/api/users`, { headers: auth });
