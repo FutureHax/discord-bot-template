@@ -3,7 +3,6 @@
  * Main entry point for the Discord bot
  */
 const { Client, Events, GatewayIntentBits, Collection } = require('discord.js');
-const express = require('express');
 const { config, logger: baseLogger, db, redis } = require('@{{APP_NAME}}/commons');
 
 // Create service logger
@@ -26,6 +25,7 @@ client.cooldowns = new Collection();
 // Load handlers
 const { loadCommands, registerCommands } = require('./loaders/commandLoader');
 const { loadEvents } = require('./loaders/eventLoader');
+const { createHealthApp } = require('./health');
 
 /**
  * Initialize the bot
@@ -62,47 +62,15 @@ async function initialize() {
  * Health check Express server
  */
 function startHealthServer() {
-  const app = express();
-
-  // Health check endpoint
-  app.get('/health', async (req, res) => {
-    const dbHealthy = await db.healthCheck();
-    const redisHealthy = await redis.healthCheck();
-    const discordHealthy = client.isReady();
-
-    const healthy = dbHealthy && redisHealthy && discordHealthy;
-
-    res.status(healthy ? 200 : 503).json({
-      status: healthy ? 'healthy' : 'unhealthy',
-      timestamp: new Date().toISOString(),
-      services: {
-        database: dbHealthy ? 'up' : 'down',
-        redis: redisHealthy ? 'up' : 'down',
-        discord: discordHealthy ? 'connected' : 'disconnected',
-      },
-      discord: discordHealthy ? {
-        guilds: client.guilds.cache.size,
-        user: client.user?.tag,
-      } : null,
-    });
-  });
-
-  // Readiness probe
-  app.get('/ready', (req, res) => {
-    if (client.isReady()) {
-      res.status(200).json({ status: 'ready' });
-    } else {
-      res.status(503).json({ status: 'not ready' });
-    }
-  });
-
-  // Liveness probe
-  app.get('/live', (req, res) => {
-    res.status(200).json({ status: 'alive' });
-  });
+  const app = createHealthApp(client);
 
   const port = config.bot.port;
-  app.listen(port, () => {
+  // Express 5 passes listen errors (for example EADDRINUSE) to the callback
+  app.listen(port, (error) => {
+    if (error) {
+      logger.error('Failed to start health server', { error: error.message });
+      process.exit(1);
+    }
     logger.info(`Health server listening on port ${port}`);
   });
 }

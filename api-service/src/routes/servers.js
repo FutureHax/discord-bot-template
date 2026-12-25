@@ -81,7 +81,7 @@ router.get('/:discordId', async (req, res, next) => {
  */
 router.post('/', async (req, res, next) => {
   try {
-    const { discordId, name, memberCount } = req.body;
+    const { discordId, name, memberCount } = req.body ?? {};
 
     if (!discordId || !name) {
       return res.status(400).json({
@@ -116,7 +116,7 @@ router.post('/', async (req, res, next) => {
 router.put('/:discordId/settings', async (req, res, next) => {
   try {
     const { discordId } = req.params;
-    const { prefix, logChannelId, welcomeChannelId, welcomeMessage } = req.body;
+    const { prefix, logChannelId, welcomeChannelId, welcomeMessage } = req.body ?? {};
 
     const prisma = db.prisma;
     
