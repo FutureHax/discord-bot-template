@@ -2,7 +2,7 @@
  * {{APP_TITLE}} - API Service
  * Express REST API for bot management
  */
-require('dotenv').config({ path: '../.env' });
+require('dotenv').config({ path: '../.env', quiet: true });
 
 const { config, logger: baseLogger, db, redis } = require('@{{APP_NAME}}/commons');
 const { createApp } = require('./app');
