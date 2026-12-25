@@ -21,6 +21,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          # eslint.config.mjs imports the shared preset from .shared-tooling
+          submodules: true
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
