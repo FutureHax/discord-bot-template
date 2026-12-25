@@ -40,11 +40,9 @@ jobs:
               -e "s/${o}GITHUB_ORG${c}/FutureHax/g"
 
       - name: Install dependencies
-        run: |
-          npm install
-          cd commons && npm install
-          cd ../api-service && npm install
-          cd ../dashboard && npm install
+        # One install for the root bot and the commons, api-service and
+        # dashboard workspaces, from the root package-lock.json.
+        run: npm ci
 
       - name: Generate Prisma client
         run: npm run prisma:generate
@@ -150,7 +148,7 @@ jobs:
               -e "s/${o}GITHUB_ORG${c}/FutureHax/g"
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci
 
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2

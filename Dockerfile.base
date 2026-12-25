@@ -1,25 +1,38 @@
 # ============================================================================
 # Base image with commons library
-# Used as the foundation for bot and api-service
+# Optional foundation for services that only need commons (Prisma, Redis, logger)
+#
+# Build context: the repository root (npm workspaces, one root package-lock.json).
 # ============================================================================
 
-# Stage 1: Dependencies
+# Stage 1: generate the Prisma client (needs the prisma CLI, a dev dependency of commons)
+FROM node:24-alpine AS prisma
+WORKDIR /app
+
+RUN apk add --no-cache libc6-compat openssl
+
+COPY package.json package-lock.json ./
+COPY commons/package.json ./commons/
+COPY api-service/package.json ./api-service/
+COPY dashboard/package.json ./dashboard/
+
+RUN npm ci --ignore-scripts --workspace=commons && npm cache clean --force
+
+COPY commons/prisma ./commons/prisma
+RUN npx prisma generate --schema=./commons/prisma/schema.prisma
+
+# Stage 2: production dependencies of commons
 FROM node:24-alpine AS deps
 WORKDIR /app
 
-# Install build dependencies
-RUN apk add --no-cache libc6-compat python3 make g++
+RUN apk add --no-cache libc6-compat
 
-# Copy package files
-COPY package*.json ./
-COPY commons/package*.json ./commons/
+COPY package.json package-lock.json ./
+COPY commons/package.json ./commons/
+COPY api-service/package.json ./api-service/
+COPY dashboard/package.json ./dashboard/
 
-# Install dependencies
-RUN npm ci --only=production && npm cache clean --force
-
-# Copy commons source and generate Prisma client
-COPY commons/ ./commons/
-RUN cd commons && npx prisma generate
+RUN npm ci --ignore-scripts --omit=dev --workspace=commons && npm cache clean --force
 
 # ============================================================================
 # Final base image
@@ -27,16 +40,16 @@ RUN cd commons && npx prisma generate
 FROM node:24-alpine AS base
 WORKDIR /app
 
+RUN apk add --no-cache openssl
+
 # Add non-root user for security
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 appuser
 
-# Copy node_modules with Prisma client
-COPY --from=deps /app/node_modules ./node_modules
-COPY --from=deps /app/commons ./commons
-
-# Set ownership
-RUN chown -R appuser:nodejs /app
+# node_modules/@{{APP_NAME}}/commons is a symlink to ../../commons
+COPY --from=deps --chown=appuser:nodejs /app/node_modules ./node_modules
+COPY --from=prisma --chown=appuser:nodejs /app/node_modules/.prisma ./node_modules/.prisma
+COPY --chown=appuser:nodejs commons/ ./commons/
 
 USER appuser
 

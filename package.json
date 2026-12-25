@@ -5,6 +5,11 @@
   "description": "{{APP_TITLE}} - Discord Bot with multi-service architecture",
   "private": true,
   "main": "src/index.js",
+  "workspaces": [
+    "commons",
+    "api-service",
+    "dashboard"
+  ],
   "repository": {
     "type": "git",
     "url": "https://github.com/{{GITHUB_ORG}}/{{APP_NAME}}.git"
@@ -28,7 +33,7 @@
     "docker:build:local": "docker buildx bake app-local"
   },
   "dependencies": {
-    "@{{APP_NAME}}/commons": "file:commons",
+    "@{{APP_NAME}}/commons": "*",
     "cors": "^2.8.5",
     "discord.js": "^14.16.3",
     "dotenv": "^16.4.7",
@@ -46,7 +51,6 @@
     "@semantic-release/release-notes-generator": "^14.0.3",
     "eslint": "^9.34.0",
     "husky": "^9.1.7",
-    "lerna": "^8.2.2",
     "lint-staged": "^16.1.5",
     "nodemon": "^3.1.9",
     "prettier": "^3.6.2",
@@ -71,5 +75,8 @@
     "*.{json,md,yaml,yml}": [
       "prettier --write"
     ]
+  },
+  "overrides": {
+    "@types/react": "19.3.4"
   }
 }

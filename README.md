@@ -51,11 +51,17 @@ A production-ready Discord bot template with multi-service architecture, featuri
    ```bash
    git clone https://github.com/{{GITHUB_ORG}}/{{APP_NAME}}.git
    cd {{APP_NAME}}
-   npm install
-   cd commons && npm install && cd ..
-   cd api-service && npm install && cd ..
-   cd dashboard && npm install && cd ..
+   npm ci
    ```
+
+   The repository is one npm workspace: the root package is the bot, and
+   `commons`, `api-service` and `dashboard` are workspaces. One `npm ci` (or
+   `npm install`) at the root installs all of them from the single root
+   `package-lock.json`. Add a dependency to one of them with
+   `npm install <pkg> --workspace=api-service`.
+
+   After replacing the `{{...}}` placeholders (see [Using the Template](#using-the-template)),
+   run `npm install` once so the lock file picks up your package names.
 
 2. **Configure environment**
    ```bash
@@ -76,10 +82,10 @@ A production-ready Discord bot template with multi-service architecture, featuri
    npm run dev
    
    # Terminal 2 - API
-   cd api-service && npm run dev
+   npm run dev --workspace=api-service
    
    # Terminal 3 - Dashboard
-   cd dashboard && npm run dev
+   npm run dev --workspace=dashboard
    ```
 
 ### Using the Template
@@ -130,6 +136,8 @@ A production-ready Discord bot template with multi-service architecture, featuri
 ├── chart/{{APP_NAME}}/     # Helm chart
 ├── flux/                   # Flux GitOps configs
 ├── .github/workflows/      # CI/CD pipelines
+├── package.json            # Bot package and npm workspaces root
+├── package-lock.json       # The only lock file (all workspaces)
 ├── Dockerfile              # Bot Dockerfile
 ├── docker-bake.hcl         # Multi-service builds
 └── Taskfile.yml            # Task automation

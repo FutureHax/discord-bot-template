@@ -1,42 +1,43 @@
 # ============================================================================
 # API Service Dockerfile
 # Multi-stage build for production
+#
+# Build context: the repository root (npm workspaces, one root package-lock.json).
 # ============================================================================
 
-# Stage 1: Builder
-FROM node:24-alpine AS builder
+# Stage 1: generate the Prisma client (needs the prisma CLI, a dev dependency of commons)
+FROM node:24-alpine AS prisma
 WORKDIR /app
 
-RUN apk add --no-cache libc6-compat python3 make g++
+RUN apk add --no-cache libc6-compat openssl
 
-# Copy package files for all required packages
-COPY api-service/package*.json ./api-service/
-COPY commons/package*.json ./commons/
+COPY package.json package-lock.json ./
+COPY commons/package.json ./commons/
+COPY api-service/package.json ./api-service/
+COPY dashboard/package.json ./dashboard/
 
-# Install dependencies
-RUN cd commons && npm ci
-RUN cd api-service && npm ci
+RUN npm ci --ignore-scripts --workspace=commons && npm cache clean --force
 
-# Copy source
-COPY commons/ ./commons/
-COPY api-service/ ./api-service/
-
-# Generate Prisma client
-RUN cd commons && npx prisma generate
+COPY commons/prisma ./commons/prisma
+RUN npx prisma generate --schema=./commons/prisma/schema.prisma
 
 # ============================================================================
-# Production dependencies
+# Production dependencies (api-service + commons)
 # ============================================================================
 FROM node:24-alpine AS prod-deps
 WORKDIR /app
 
 RUN apk add --no-cache libc6-compat
 
-COPY api-service/package*.json ./api-service/
-COPY commons/package*.json ./commons/
+COPY package.json package-lock.json ./
+COPY commons/package.json ./commons/
+COPY api-service/package.json ./api-service/
+COPY dashboard/package.json ./dashboard/
 
-RUN cd commons && npm ci --only=production
-RUN cd api-service && npm ci --only=production
+# Dependencies are hoisted to /app/node_modules. A version conflict can leave a
+# few in a workspace's own node_modules, so make sure both directories exist.
+RUN npm ci --ignore-scripts --omit=dev --workspace=api-service --workspace=commons && npm cache clean --force && \
+    mkdir -p api-service/node_modules commons/node_modules
 
 # ============================================================================
 # Final production image
@@ -47,17 +48,22 @@ WORKDIR /app
 LABEL org.opencontainers.image.source="https://github.com/{{GITHUB_ORG}}/{{APP_NAME}}"
 LABEL org.opencontainers.image.description="{{APP_TITLE}} API Service"
 
-RUN apk add --no-cache dumb-init
+RUN apk add --no-cache dumb-init openssl
 
 RUN addgroup --system --gid 1001 nodejs && \
     adduser --system --uid 1001 appuser
 
-# Copy production deps and built files
-COPY --from=prod-deps --chown=appuser:nodejs /app/commons ./commons
+# Production dependencies. node_modules/@{{APP_NAME}}/commons is a symlink to
+# ../../commons, which is copied below.
+COPY --from=prod-deps --chown=appuser:nodejs /app/node_modules ./node_modules
+COPY --from=prod-deps --chown=appuser:nodejs /app/commons/node_modules ./commons/node_modules
 COPY --from=prod-deps --chown=appuser:nodejs /app/api-service/node_modules ./api-service/node_modules
-COPY --from=builder --chown=appuser:nodejs /app/commons/node_modules/.prisma ./commons/node_modules/.prisma
-COPY --from=builder --chown=appuser:nodejs /app/api-service/src ./api-service/src
+# Generated Prisma client (hoisted next to @prisma/client)
+COPY --from=prisma --chown=appuser:nodejs /app/node_modules/.prisma ./node_modules/.prisma
+COPY --chown=appuser:nodejs commons/ ./commons/
+COPY --chown=appuser:nodejs api-service/src ./api-service/src
 COPY --chown=appuser:nodejs api-service/package.json ./api-service/
+COPY --chown=appuser:nodejs package.json ./
 
 WORKDIR /app/api-service
 

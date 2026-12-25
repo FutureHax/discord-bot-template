@@ -10,7 +10,7 @@
     "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/devcontainers-contrib/features/go-task:1": {}
   },
-  "postCreateCommand": "npm install && cd commons && npm install && cd ../api-service && npm install && cd ../dashboard && npm install",
+  "postCreateCommand": "npm ci",
   "customizations": {
     "vscode": {
       "extensions": [
