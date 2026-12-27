@@ -10,7 +10,7 @@ on:
 jobs:
   build-check:
     name: Build Check
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     # The template still has its {{...}} tokens (package names and the lock file
     # included), so the images cannot build until a repository is created from it.
     if: github.repository != 'FutureHax/discord-bot-template'
