@@ -17,6 +17,9 @@ jobs:
   # ============================================================================
   lint-test:
     name: Lint & Test
+    # Skipped when this commit passed on a developer's machine (LOCAL_CI=1 git push).
+    # GitHub evaluates this without a runner. See Local CI in futurehax-shared-tooling.
+    if: ${{ github.event_name != 'pull_request' || !contains(vars.LOCAL_CI_PASSED, format('ci@{0}', github.event.pull_request.head.sha)) }}
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     steps:
       - name: Checkout
@@ -182,6 +185,9 @@ jobs:
   # ============================================================================
   helm-lint:
     name: Helm Lint
+    # Skipped when this commit passed on a developer's machine (LOCAL_CI=1 git push).
+    # GitHub evaluates this without a runner. See Local CI in futurehax-shared-tooling.
+    if: ${{ github.event_name != 'pull_request' || !contains(vars.LOCAL_CI_PASSED, format('ci@{0}', github.event.pull_request.head.sha)) }}
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     steps:
       - name: Checkout
